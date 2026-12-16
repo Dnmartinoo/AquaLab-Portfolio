@@ -2,8 +2,7 @@
 
 A Django application for the complete workflow of a water-analysis laboratory:
 clients, sampling origins, samples, studies, measurements, validation and reports.
-This is a portfolio snapshot of the collaborative FIUBA project. The canonical
-upstream repository is https://github.com/juampajuan/AquaLab.
+This is a portfolio snapshot of a collaborative academic project at FIUBA.
 
 ## Problem and main features
 
@@ -83,8 +82,6 @@ The upstream CI validates tests against PostgreSQL, migrations and compiled CSS.
 External AI calls are mocked. Run the database-backed suite in the documented
 Docker/PostgreSQL environment; a limited local check is not a replacement for it.
 
-## Academic context and team contributions
+## Academic context
 
-Group 7, Gestión del Desarrollo de Sistemas Informáticos, FIUBA (Universidad de
-Buenos Aires). Collaborative design and implementation; individual changes are
-attributed by the canonical upstream history.
+Team project developed for Gestión del Desarrollo de Sistemas Informáticos at the Facultad de Ingeniería, Universidad de Buenos Aires (FIUBA).
