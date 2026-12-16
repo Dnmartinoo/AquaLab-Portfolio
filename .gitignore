@@ -1,0 +1,36 @@
+# Entorno
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Django
+staticfiles/
+media/
+*.sqlite3
+
+# Editores / SO
+.vscode/
+.idea/
+.DS_Store
+
+# Artefactos de empaquetado Python
+dist/
+*.egg-info/
+Thumbs.db
+*.tmp
+*.swp
+
+# Respaldos locales, nunca publicar
+.local-backups/
+.local-validacion/
+
+# Exportaciones de Jira y backlog del Drive (no van al repo)
+Jira.csv
+Artefactos G7 - Backlog-US.csv
+Backlog-US actualizado.csv

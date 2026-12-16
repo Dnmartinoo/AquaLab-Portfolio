@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Inicio · AquaLab{% endblock %}
+
+{% block content %}
+  {# Banner de bienvenida (stitch/inicio/) #}
+  <section class="relative overflow-hidden rounded-2xl bg-marino-oscuro px-6 py-10 text-white shadow-nivel3 sm:px-10">
+    <img src="{% static 'img/acceso/laboratorio.webp' %}" alt="" aria-hidden="true" class="absolute inset-0 size-full object-cover opacity-60">
+    <div class="absolute inset-0 bg-linear-to-r from-marino-oscuro via-marino/85 to-marino/30" aria-hidden="true"></div>
+    <div class="textura-puntos absolute inset-0" aria-hidden="true"></div>
+    <div class="relative">
+      <h1 class="text-3xl font-bold tracking-tight">Bienvenido/a a AquaLab</h1>
+      <p class="mt-2 text-white/80">Gestión de muestras y análisis de agua.</p>
+    </div>
+  </section>
+
+  {# Indicadores: lo pendiente; el panorama completo está en el dashboard (SCRUM-82). #}
+  <div class="mt-6 flex items-center justify-between gap-3">
+    <h2 class="text-base font-semibold text-marino">Pendientes</h2>
+    {% if perms.informes.ver_dashboard %}
+      <a href="{% url 'informes:dashboard' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-cian-texto hover:underline" data-componente="dashboard">
+        {% include "ui/icono.html" with nombre="chart-column" clase="size-4" %} Ver dashboard {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}
+      </a>
+    {% endif %}
+  </div>
+  <section class="mt-3 grid gap-4 md:grid-cols-3" aria-label="Indicadores">
+    {% for indicador in indicadores %}
+      {% include "ui/indicador.html" with nombre=indicador.nombre titulo=indicador.titulo valor=indicador.valor icono=indicador.icono url=indicador.url only %}
+    {% endfor %}
+  </section>
+
+  {# Accesos rápidos: una tarjeta por módulo, en orden de trabajo. #}
+  <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" data-componente="accesos" aria-label="Accesos rápidos">
+    {% include "ui/modulo_inicio.html" with nombre="Clientes" icono="users" color="bg-turquesa-texto" %}
+      {% url 'clientes:buscar' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Buscar cliente" icono="search" descripcion="Encontrá un cliente por nombre, razón social o DNI/CUIT y consultá su ficha." %}
+      {% url 'clientes:registrar' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Registrar cliente" icono="user-plus" descripcion="Dá de alta una persona o empresa con sus datos de contacto." %}
+    {% include "ui/modulo_inicio_fin.html" %}
+
+    {% include "ui/modulo_inicio.html" with nombre="Muestras" icono="flask-conical" color="bg-blue-600" %}
+      {% url 'muestras:registrar' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Registrar muestra" icono="circle-plus" descripcion="Registrá el ingreso de una muestra, su cliente y su origen." %}
+    {% include "ui/modulo_inicio_fin.html" %}
+
+    {% include "ui/modulo_inicio.html" with nombre="Estudios" icono="microscope" color="bg-marino" %}
+      {% url 'estudios:buscar' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Buscar estudio" icono="search" descripcion="Consultá el estado de un estudio y sus pruebas por muestra o cliente." %}
+      {% url 'estudios:crear' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Crear estudio" icono="circle-plus" descripcion="Asigná un tipo de estudio a una muestra y precargá sus pruebas." %}
+    {% include "ui/modulo_inicio_fin.html" %}
+
+    {% include "ui/modulo_inicio.html" with nombre="Informes" icono="file-text" color="bg-cian-texto" %}
+      {% url 'informes:listar' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Estudios por informar" icono="clipboard-list" descripcion="Estudios con todas sus pruebas validadas, listos para generar el informe." %}
+      {% url 'informes:emitidos' as url %}
+      {% include "ui/accion_inicio.html" with url=url titulo="Informes emitidos" icono="file-text" descripcion="Buscá un informe emitido, descargá el PDF o imprimilo." %}
+    {% include "ui/modulo_inicio_fin.html" %}
+  </section>
+
+  {# Últimas muestras #}
+  <section class="tarjeta mt-6 overflow-hidden" data-componente="ultimas-muestras">
+    <div class="px-5 py-4">
+      <h2 class="text-base font-semibold text-marino">Últimas muestras registradas</h2>
+    </div>
+    {% if ultimas_muestras %}
+      <div class="overflow-x-auto">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Muestra</th>
+              <th>Cliente</th>
+              <th>Origen</th>
+              <th>Fecha de ingreso</th>
+              <th class="text-right">Estudios</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for muestra in ultimas_muestras %}
+              <tr data-pi="{{ muestra.numero_pi }}">
+                <td>
+                  <a href="{% url 'muestras:detalle' muestra.pk %}" class="font-semibold text-cian-texto hover:underline">{{ muestra.nombre }}</a>
+                  <span class="block text-xs whitespace-nowrap text-tinta-suave">N° PI {{ muestra.numero_pi }}</span>
+                </td>
+                <td class="font-medium">{{ muestra.cliente.nombre_completo }}</td>
+                <td class="text-tinta-suave">{{ muestra.origen.nombre }}</td>
+                <td class="whitespace-nowrap text-tinta-suave">{{ muestra.fecha_ingreso|date:"d/m/Y" }}</td>
+                <td class="text-right">
+                  {% if muestra.cantidad_estudios %}
+                    <span class="numeros text-tinta-suave" data-estudios="{{ muestra.cantidad_estudios }}">{{ muestra.cantidad_estudios }} estudio{{ muestra.cantidad_estudios|pluralize }}</span>
+                  {% else %}
+                    {% include "ui/estado.html" with estado="Sin estudio" tipo="warning" %}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% url 'muestras:registrar' as url_registrar %}
+      {% include "ui/estado_vacio.html" with icono="flask-conical" mensaje="Todavía no hay muestras registradas." accion_texto="Registrar muestra" accion_url=url_registrar %}
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Confirmar muestra · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% url 'muestras:registrar' as url_registrar %}
+  {% include "ui/encabezado.html" with seccion="Muestras" anterior_texto="Registrar muestra" anterior_url=url_registrar titulo="Confirmar registro de muestra" %}
+{% endblock %}
+
+{% block content %}
+  <div class="max-w-3xl">
+    <div class="aviso aviso-info mb-6" role="status">
+      {% include "ui/icono.html" with nombre="info" clase="size-5 shrink-0" %}
+      <div>Revisá los datos de la muestra antes de confirmar el registro.</div>
+    </div>
+
+    <dl class="resumen tarjeta p-6 sm:p-7" data-componente="resumen">
+      {% include "ui/dato.html" with etiqueta="Cliente" valor=datos.cliente.nombre_completo %}
+      {% include "ui/dato.html" with etiqueta="Documento" valor=datos.cliente.tipo_documento|add:" "|add:datos.cliente.numero_documento %}
+      {% include "ui/dato.html" with etiqueta="Correo electrónico" valor=datos.cliente.email %}
+      {% if datos.origen_es_nuevo %}
+        {% include "ui/dato.html" with etiqueta="Origen" valor=datos.origen extra="(nuevo)" %}
+      {% else %}
+        {% include "ui/dato.html" with etiqueta="Origen" valor=datos.origen %}
+      {% endif %}
+      {% include "ui/dato.html" with etiqueta="Fecha de muestreo" valor=datos.fecha_muestreo|date:"d/m/Y" %}
+      {% include "ui/dato.html" with etiqueta="Fecha de ingreso" valor=datos.fecha_ingreso|date:"d/m/Y" %}
+      {% include "ui/dato.html" with etiqueta="Sitio de extracción" valor=datos.sitio_extraccion %}
+      {% include "ui/dato.html" with etiqueta="Tipo de vertido" valor=datos.tipo_vertido %}
+      {% if datos.nombre_es_por_defecto %}
+        {% include "ui/dato.html" with etiqueta="Nombre de la muestra" valor=datos.nombre extra="(el número se confirma al guardar)" %}
+      {% else %}
+        {% include "ui/dato.html" with etiqueta="Nombre de la muestra" valor=datos.nombre %}
+      {% endif %}
+      {% include "ui/dato.html" with etiqueta="Responsable del muestreo" valor=datos.responsable_muestreo %}
+    </dl>
+
+    <p class="mt-4 text-sm text-tinta-suave">El N° PI se asigna al confirmar.</p>
+    {% if datos.tipo_estudio %}
+      <div class="mt-4">{% include "muestras/nota_tipo_estudio.html" with tipo=datos.tipo_estudio %}</div>
+    {% endif %}
+
+    {% url 'muestras:registrar' as url_registrar %}
+    {% include "ui/acciones_confirmacion.html" with url_volver=url_registrar|add:"?volver=1" %}
+  </div>
+{% endblock %}

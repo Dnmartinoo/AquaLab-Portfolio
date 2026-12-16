@@ -1,0 +1,395 @@
+/*
+ * Entrada de Tailwind. Se compila a static/css/aqualab.css (versionado):
+ *   docker compose exec web tailwindcss -i static/src/aqualab.css -o static/css/aqualab.css --minify
+ * Tokens tomados de specs/013-diseno-ui/stitch/DESIGN.md.
+ */
+
+/* source(none): no escanear specs/ (las maquetas de Stitch traen clases que no se usan). */
+@import "tailwindcss" source(none);
+
+@source "../../templates/**/*.{html,svg}";
+@source "../../*/templates/**/*.html";
+@source "../../*/forms.py";
+@source "../../*/static/**/*.js";
+@source "../js/*.js";
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fuentes/InterVariable.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Marca: azul marino */
+  --color-marino: #0f2744;
+  --color-marino-oscuro: #001229;
+  --color-marino-claro: #1e3a5f;
+
+  /* Acentos de agua. Las variantes "-texto" cumplen contraste 4.5:1 sobre blanco. */
+  --color-cian: #0ea5e9;
+  --color-cian-texto: #006591;
+  --color-cian-suave: #e0f2fe;
+  --color-turquesa: #14b8a6;
+  --color-turquesa-texto: #0f766e;
+  --color-turquesa-suave: #ccfbf1;
+
+  /* Superficies, bordes y texto */
+  --color-fondo: #f8f9ff;
+  --color-fondo-hundido: #eff4ff;
+  --color-superficie: #ffffff;
+  --color-borde: #e2e8f0;
+  --color-borde-fuerte: #cbd5e1;
+  --color-tinta: #0b1c30;
+  --color-tinta-suave: #475569;
+
+  /* Estados */
+  --color-exito: #047857;
+  --color-exito-suave: #ecfdf5;
+  --color-exito-borde: #a7f3d0;
+  --color-advertencia: #b45309;
+  --color-advertencia-suave: #fffbeb;
+  --color-advertencia-borde: #fde68a;
+  --color-peligro: #ba1a1a;
+  --color-peligro-suave: #fff1f2;
+  --color-peligro-borde: #fecdd3;
+  --color-info: #075985;
+  --color-info-suave: #f0f9ff;
+  --color-info-borde: #bae6fd;
+
+  /* Elevación (DESIGN.md: niveles 1 a 3) */
+  --shadow-nivel1: 0 1px 2px 0 rgb(15 39 68 / 0.04);
+  --shadow-nivel2: 0 4px 12px -2px rgb(15 39 68 / 0.06), 0 2px 4px -1px rgb(15 39 68 / 0.03);
+  --shadow-nivel3: 0 16px 32px -6px rgb(15 39 68 / 0.12), 0 4px 8px -2px rgb(15 39 68 / 0.04);
+}
+
+/* Cada imagen del acceso se ve 7 s de un ciclo de 28 s, con fundido de ~1 s. */
+@keyframes acceso-fundido {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  25% {
+    opacity: 1;
+  }
+  29%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-fondo text-tinta antialiased;
+  }
+
+  /* Números alineados en tablas e indicadores. */
+  table,
+  .numeros {
+    font-feature-settings: "tnum" 1;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-cian;
+  }
+}
+
+/*
+ * Componentes compartidos (contracts/componentes-ui.md).
+ * form-control, form-select e is-invalid son nombres heredados: los asignan los forms.py.
+ */
+@layer components {
+  /* Marca solo en los encabezados: el archivo horizontal ya incluye el nombre. */
+  .marca {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: var(--radius-lg);
+  }
+  .marca-imagen {
+    display: block;
+    width: 184px;
+    max-width: 100%;
+    height: auto;
+  }
+  /* Sobre la foto del acceso: gota a color y nombre en blanco (aqualab-horizontal-clara.png). */
+  .marca--clara .marca-imagen {
+    width: 240px;
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.4));
+  }
+  .marca-icono {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primario {
+    @apply bg-marino text-white shadow-nivel1 hover:bg-marino-claro;
+  }
+  .btn-secundario {
+    @apply border border-borde-fuerte bg-superficie text-tinta hover:bg-fondo-hundido;
+  }
+  .btn-peligro {
+    @apply border border-peligro-borde bg-peligro-suave text-peligro hover:bg-red-100;
+  }
+  .btn-chico {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .btn-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-cian-texto hover:underline;
+  }
+
+  /* Superficies */
+  .tarjeta {
+    @apply rounded-xl border border-borde bg-superficie shadow-nivel1;
+  }
+
+  /* Campos */
+  .form-control,
+  .form-select {
+    @apply block w-full rounded-md border border-borde-fuerte bg-superficie px-3 py-2.5 text-sm text-tinta shadow-nivel1 transition-colors placeholder:text-slate-400 focus:border-cian focus:ring-2 focus:ring-cian/25 focus:outline-none;
+  }
+  .form-select {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+  }
+  /* Selección múltiple (pruebas de un tipo de estudio): sin flecha y con altura para ver opciones. */
+  .form-select[multiple] {
+    @apply min-h-48 bg-none py-2 pr-3;
+  }
+  .form-select[multiple] option {
+    @apply rounded px-2 py-1;
+  }
+  .is-invalid {
+    @apply border-peligro bg-peligro-suave/40 focus:border-peligro focus:ring-peligro/20;
+  }
+  .campo-etiqueta {
+    @apply mb-1.5 block text-sm font-medium text-tinta;
+  }
+  .campo-error {
+    @apply mt-1.5 text-sm font-medium text-peligro;
+  }
+  .campo-ayuda {
+    @apply mt-1.5 text-xs text-tinta-suave;
+  }
+
+  /* Ayuda de un campo (US 9.1): ui/ayuda.html al lado de la etiqueta (ui/campo.html). */
+  .campo-cabecera {
+    @apply mb-1.5 flex items-center gap-1.5;
+  }
+  .campo-cabecera .campo-etiqueta {
+    @apply mb-0;
+  }
+  /* En los grupos de opciones el legend flota para que el ícono quede a su lado. */
+  .campo-leyenda {
+    @apply float-left mr-1.5;
+  }
+  .campo-leyenda ~ .ayuda {
+    @apply mb-1.5;
+  }
+  .campo-leyenda ~ .segmentado {
+    @apply clear-left flex w-fit;
+  }
+  .ayuda {
+    @apply relative inline-flex items-center align-middle;
+  }
+  .ayuda-boton {
+    @apply inline-flex cursor-help items-center rounded-full text-tinta-suave transition-colors hover:text-cian-texto focus-visible:text-cian-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cian;
+  }
+  .ayuda-texto {
+    @apply invisible absolute bottom-full left-0 z-20 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg bg-marino px-3 py-2 text-left text-xs font-normal leading-relaxed whitespace-normal normal-case tracking-normal text-white opacity-0 shadow-lg transition duration-150;
+  }
+  .ayuda[data-lado="derecha"] .ayuda-texto {
+    @apply right-0 left-auto;
+  }
+  /* Puente invisible entre el texto y el ícono: pasar el mouse de uno al otro no la cierra
+     (WCAG 1.4.13). */
+  .ayuda-texto::before {
+    @apply absolute inset-x-0 top-full h-2 content-[''];
+  }
+  /* posicion="abajo": el texto se abre debajo del ícono y el puente queda del lado de arriba
+     (encabezados de tabla, donde el contenedor recorta lo que sale por arriba). */
+  .ayuda[data-posicion="abajo"] .ayuda-texto {
+    @apply top-full bottom-auto mt-2 mb-0;
+  }
+  .ayuda[data-posicion="abajo"] .ayuda-texto::before {
+    @apply top-auto bottom-full;
+  }
+  .ayuda:is(:hover, :has(:focus-visible), [data-abierta]):not([data-cerrada]) .ayuda-texto {
+    @apply visible opacity-100;
+  }
+
+  /* Radios dibujados como botones segmentados (tipo de documento, tipo de vertido). */
+  .segmentado {
+    @apply inline-flex flex-wrap gap-1 rounded-lg border border-borde bg-fondo-hundido p-1;
+  }
+  .segmentado label {
+    @apply relative flex cursor-pointer items-center gap-2 rounded-md px-4 py-2 text-sm font-medium text-tinta-suave transition-colors hover:text-tinta;
+  }
+  .segmentado label:has(input:checked) {
+    @apply bg-superficie text-marino shadow-nivel1 ring-1 ring-cian/40;
+  }
+  .segmentado label:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-cian;
+  }
+  .segmentado input[type="radio"] {
+    @apply sr-only;
+  }
+  .segmentado.is-invalid,
+  .segmentado:has(.is-invalid) {
+    @apply border-peligro;
+  }
+
+  /* Secciones de formulario: <section class="tarjeta seccion-form"> + ui/seccion_titulo.html */
+  .seccion-form {
+    @apply p-6 sm:p-7;
+  }
+
+  /* Resúmenes de confirmación y fichas: <dl class="resumen" data-componente="resumen"> + ui/dato.html */
+  .resumen {
+    @apply grid gap-x-8 gap-y-5 sm:grid-cols-2;
+  }
+  .resumen dt {
+    @apply text-[11px] font-semibold tracking-wide text-tinta-suave uppercase;
+  }
+  .resumen dd {
+    @apply mt-1 text-sm font-semibold break-words text-tinta;
+  }
+
+  /* Tablas */
+  .tabla {
+    @apply w-full text-left text-sm;
+  }
+  .tabla th {
+    @apply bg-fondo-hundido px-4 py-3 text-xs font-semibold tracking-wide whitespace-nowrap text-tinta-suave uppercase;
+  }
+  .tabla td {
+    @apply border-t border-borde px-4 py-3 align-middle;
+  }
+  .tabla tbody tr {
+    @apply transition-colors hover:bg-fondo;
+  }
+
+  /* Etiquetas de estado (ui/estado.html) */
+  .etiqueta {
+    @apply inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+  }
+  .etiqueta::before {
+    @apply size-1.5 rounded-full bg-current content-[''];
+  }
+  .etiqueta-success {
+    @apply bg-exito-suave text-exito;
+  }
+  .etiqueta-neutral {
+    @apply bg-slate-100 text-tinta-suave;
+  }
+  .etiqueta-info {
+    @apply bg-cian-suave text-info;
+  }
+  .etiqueta-warning {
+    @apply bg-advertencia-suave text-advertencia;
+  }
+  .etiqueta-danger {
+    @apply bg-peligro-suave text-peligro;
+  }
+
+  /* Avisos (ui/mensajes.html, ui/errores_form.html) */
+  .aviso {
+    @apply flex items-start gap-3 rounded-lg border px-4 py-3 text-sm;
+  }
+  .aviso-exito {
+    @apply border-exito-borde bg-exito-suave text-exito;
+  }
+  .aviso-error {
+    @apply border-peligro-borde bg-peligro-suave text-peligro;
+  }
+  .aviso-advertencia {
+    @apply border-advertencia-borde bg-advertencia-suave text-advertencia;
+  }
+  .aviso-info {
+    @apply border-info-borde bg-info-suave text-info;
+  }
+  .aviso a {
+    @apply font-semibold underline;
+  }
+
+  /* Panel de acceso: textura de puntos e imágenes que alternan (research R6b). */
+  .textura-puntos {
+    background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+  .acceso-foto {
+    opacity: 0;
+    animation: acceso-fundido 28s infinite;
+  }
+  .acceso-foto:nth-of-type(2) {
+    animation-delay: 7s;
+  }
+  .acceso-foto:nth-of-type(3) {
+    animation-delay: 14s;
+  }
+  .acceso-foto:nth-of-type(4) {
+    animation-delay: 21s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acceso-foto {
+      animation: none;
+    }
+  }
+
+  /* Panel del asistente (ui/asistente.html): aparece y se va con un fundido y un leve
+     desplazamiento desde el botón. Solo CSS: aqualab.js sigue alternando el atributo hidden y
+     el display se anima como discreto, así al cerrar espera a que termine el fundido. */
+  [data-asistente] {
+    transform-origin: bottom right;
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out,
+      display 180ms allow-discrete;
+  }
+  [data-asistente][hidden] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.97);
+    transition-timing-function: ease-in;
+  }
+  @starting-style {
+    [data-asistente]:not([hidden]) {
+      opacity: 0;
+      transform: translateY(0.75rem) scale(0.97);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-asistente] {
+      transition: none;
+    }
+  }
+
+  /* Círculo con iniciales */
+  .iniciales {
+    @apply inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-cian-suave text-xs font-bold text-marino;
+  }
+
+  /* Firma del informe (informes/firma.html, US 7.3). La hoja A4 la repite en static/css/informe.css. */
+  .firma {
+    @apply inline-flex flex-col items-center gap-0.5 text-center text-xs text-tinta-suave;
+  }
+  .firma-imagen {
+    @apply h-16 w-auto max-w-56 object-contain;
+  }
+  .firma-nombre {
+    @apply border-t border-borde px-6 pt-1 text-sm font-semibold text-tinta;
+  }
+  .firma-ausente {
+    @apply italic;
+  }
+}

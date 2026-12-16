@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Editar cliente · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% url 'clientes:detalle' cliente.pk as url_ficha %}
+  {% include "ui/encabezado.html" with seccion="Clientes" anterior_texto="Ficha del cliente" anterior_url=url_ficha titulo="Editar cliente" subtitulo="Modificá los datos del cliente y continuá para revisar los cambios antes de guardarlos." %}
+{% endblock %}
+
+{% block content %}
+  <div class="max-w-3xl">
+    {% include "ui/errores_form.html" %}
+    {# novalidate: los errores los muestra el servidor, junto a cada campo. #}
+    <form method="post" novalidate class="space-y-6">
+      {% csrf_token %}
+      {% include "clientes/_campos_cliente.html" %}
+      <div class="flex flex-wrap justify-end gap-3">
+        <a href="{% url 'clientes:detalle' cliente.pk %}" class="btn btn-secundario">Cancelar</a>
+        <button type="submit" class="btn btn-primario">
+          Continuar {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

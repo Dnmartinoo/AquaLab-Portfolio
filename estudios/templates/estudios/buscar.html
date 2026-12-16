@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Buscar estudio · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% include "ui/encabezado.html" with seccion="Estudios" titulo="Buscar estudio" subtitulo="Consultá el estado de un estudio y sus pruebas." %}
+{% endblock %}
+
+{% block content %}
+  <form method="get" action="{% url 'estudios:buscar' %}" class="tarjeta mb-6 p-5 sm:p-6" novalidate>
+    <div class="mb-1.5 flex items-center gap-1.5">
+      <label for="{{ form.q.id_for_label }}" class="campo-etiqueta mb-0">{{ form.q.label }}</label>
+      {% include "ui/ayuda.html" with texto="Podés buscar por N° de estudio, N° PI o nombre de la muestra, por tipo de estudio, o por nombre, razón social o DNI/CUIT del cliente." id="ayuda-busqueda-estudio" etiqueta=form.q.label lado="derecha" %}
+    </div>
+    <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="relative flex-1">
+        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-tinta-suave">
+          {% include "ui/icono.html" with nombre="search" clase="size-4" %}
+        </span>
+        <input type="text" name="q" aria-describedby="ayuda-busqueda-estudio" id="{{ form.q.id_for_label }}" value="{{ form.q.value|default:'' }}"
+               class="form-control pl-9{% if form.q.errors %} is-invalid{% endif %}" autofocus>
+      </div>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primario">
+          {% include "ui/icono.html" with nombre="search" clase="size-4" %} Buscar
+        </button>
+        {% if hay_filtros %}
+          <a href="{% url 'estudios:buscar' %}" class="btn btn-secundario">
+            {% include "ui/icono.html" with nombre="x" clase="size-4" %} Limpiar filtros
+          </a>
+        {% endif %}
+      </div>
+    </div>
+    {% if form.q.errors %}
+      <div class="campo-error">
+        {% for error in form.q.errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% with ayuda_responsiva="[&_.ayuda-texto]:left-0 [&_.ayuda-texto]:right-auto sm:max-xl:[&_.ayuda-texto]:left-auto sm:max-xl:[&_.ayuda-texto]:right-0 xl:[&_.ayuda-texto]:left-auto xl:[&_.ayuda-texto]:right-0" %}
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {% include "ui/campo.html" with field=form.estado %}
+      {% include "ui/campo.html" with field=form.desde clase=ayuda_responsiva %}
+      {% include "ui/campo.html" with field=form.hasta %}
+      {% include "ui/campo.html" with field=form.pendiente clase=ayuda_responsiva %}
+    </div>
+    {% endwith %}
+  </form>
+
+  {% if page_obj is not None %}
+    <section class="tarjeta overflow-hidden">
+      {% if page_obj.paginator.count %}
+        <h2 class="px-4 py-4 text-sm font-semibold text-marino sm:px-5">
+          {% if pendiente == "validaciones" %}
+            {{ total_resultados }} resultado{{ total_resultados|pluralize }} por validar en
+            {{ page_obj.paginator.count }} estudio{{ page_obj.paginator.count|pluralize }}
+          {% elif filtrado %}
+            {{ page_obj.paginator.count }} estudio{{ page_obj.paginator.count|pluralize }} encontrado{{ page_obj.paginator.count|pluralize }}
+          {% else %}
+            {{ page_obj.paginator.count }} estudio{{ page_obj.paginator.count|pluralize }} registrado{{ page_obj.paginator.count|pluralize }}
+          {% endif %}
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th>Estudio</th>
+                <th>Muestra</th>
+                <th>Cliente</th>
+                <th>Tipo de estudio</th>
+                <th>Fecha de creación</th>
+                <th>Estado</th>
+                <th class="relative"><span class="sr-only">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for estudio in page_obj %}
+                <tr>
+                  <td class="font-semibold text-marino">
+                    #{{ estudio.pk }}
+                    {% if pendiente == "validaciones" %}
+                      {% include "estudios/_resultados_pendientes.html" %}
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{% url 'muestras:detalle' estudio.muestra.pk %}" class="font-semibold text-cian-texto hover:underline">N° PI {{ estudio.muestra.numero_pi }}</a>
+                    <div class="text-xs text-tinta-suave">{{ estudio.muestra.nombre }}</div>
+                  </td>
+                  <td>
+                    <div class="font-medium">{{ estudio.muestra.cliente.nombre_completo }}</div>
+                    <div class="text-xs text-tinta-suave">{{ estudio.muestra.cliente.tipo_documento }} {{ estudio.muestra.cliente.numero_documento }}</div>
+                  </td>
+                  <td>{{ estudio.tipo_nombre_snapshot }}</td>
+                  <td class="whitespace-nowrap text-tinta-suave">{{ estudio.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                  <td>{% include "ui/estado.html" with estado=estudio.get_estado_display tipo=estudio.estado|tipo_estado %}</td>
+                  <td class="text-right">
+                    <a href="{% url 'estudios:detalle' estudio.pk %}" class="btn btn-secundario px-3 py-1.5">
+                      Ver estudio {% include "ui/icono.html" with nombre="chevron-right" clase="size-4" %}
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% include "ui/paginacion.html" with parametros=parametros %}
+      {% elif con_filtros %}
+        {% url 'estudios:buscar' as url_buscar %}
+        {% include "ui/estado_vacio.html" with icono="search" mensaje="Ningún estudio coincide con la búsqueda y los filtros." accion_texto="Limpiar filtros" accion_url=url_buscar %}
+      {% elif q %}
+        {% include "ui/estado_vacio.html" with icono="search" mensaje="No se encontraron estudios para «"|add:q|add:"»." %}
+      {% else %}
+        {% include "ui/estado_vacio.html" with icono="microscope" mensaje="Aún no hay estudios registrados." %}
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

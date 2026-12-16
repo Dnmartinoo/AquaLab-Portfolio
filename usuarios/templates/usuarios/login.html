@@ -1,0 +1,26 @@
+{% extends "base_acceso.html" %}
+{% block title %}Iniciar sesión · AquaLab{% endblock %}
+{% block content %}
+  {% if form.cuenta_pendiente %}
+    {% include "ui/errores_form.html" with nivel="advertencia" %}
+  {% else %}
+    {% include "ui/errores_form.html" %}
+  {% endif %}
+
+  <h1 class="text-3xl font-bold tracking-tight text-marino">Iniciar sesión</h1>
+  <p class="mt-2 text-sm text-tinta-suave">Ingresá con tu correo y contraseña.</p>
+
+  <form method="post" novalidate class="mt-8 space-y-5">
+    {% csrf_token %}
+    {% for campo in form %}
+      {% include "ui/campo.html" with field=campo sin_obligatorio=True %}
+    {% endfor %}
+    <button class="btn btn-primario w-full py-3" type="submit">
+      Iniciar sesión {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}
+    </button>
+  </form>
+
+  <p class="mt-8 border-t border-borde pt-6 text-center text-sm text-tinta-suave">
+    ¿No tenés cuenta? <a href="{% url 'usuarios:registro' %}" class="font-semibold text-cian-texto hover:underline">Crear cuenta</a>
+  </p>
+{% endblock %}

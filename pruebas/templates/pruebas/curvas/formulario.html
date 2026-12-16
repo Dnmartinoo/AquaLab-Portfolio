@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Nueva curva · {{ prueba.codigo }} · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% url 'catalogo:ficha' prueba.pk as url_ficha %}
+  {% include "ui/encabezado.html" with seccion="Administración" anterior_texto=prueba.codigo anterior_url=url_ficha titulo="Nueva curva de calibración · "|add:prueba.codigo %}
+{% endblock %}
+
+{% block content %}
+  <div class="max-w-4xl space-y-4" data-carga-curva>
+    {% include "ui/errores_form.html" %}
+    {% for error in formset.non_form_errors %}
+      <div class="aviso aviso-error" role="alert" data-error-puntos>
+        {% include "ui/icono.html" with nombre="circle-alert" clase="size-5 shrink-0" %}
+        <div>{{ error }}</div>
+      </div>
+    {% endfor %}
+    {% if error_archivo %}
+      <div class="aviso aviso-error" role="alert" data-error-archivo>
+        {% include "ui/icono.html" with nombre="circle-alert" clase="size-5 shrink-0" %}
+        <div>{{ error_archivo }} No se cargó ningún punto.</div>
+      </div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" novalidate class="space-y-6">
+      {% csrf_token %}
+      {{ form.archivo_origen }}
+      <section class="tarjeta seccion-form">
+        {% include "ui/seccion_titulo.html" with titulo="Curva" icono="calendar" %}
+        <div class="grid gap-5 sm:grid-cols-2">
+          {% include "ui/campo.html" with field=form.fecha_preparacion %}
+          {% include "ui/campo.html" with field=form.observacion %}
+        </div>
+      </section>
+
+      <section class="tarjeta seccion-form" data-importar>
+        {% include "ui/seccion_titulo.html" with titulo="Importar desde un archivo (opcional)" icono="file-text" %}
+        <div class="grid gap-5 sm:grid-cols-2 sm:items-end">
+          {% include "ui/campo.html" with field=importar.archivo %}
+          <div class="flex flex-wrap gap-3">
+            {# Con JavaScript, elegir el archivo ya importa (aqualab.js) y este botón se oculta. #}
+            <button class="btn btn-secundario" type="submit" name="accion" value="importar" data-importar-boton>Importar puntos</button>
+            <a class="btn btn-secundario" href="{% url 'catalogo:plantilla_curva' %}" download>{% include "ui/icono.html" with nombre="download" clase="size-4" %} Descargar plantilla</a>
+          </div>
+        </div>
+        <p class="mt-3 text-sm text-tinta-suave">Al elegir el archivo se cargan sus puntos en la tabla, donde podés revisarlos antes de calcular; reemplazan a los que haya.</p>
+      </section>
+
+      {% if elegir %}
+        <section class="tarjeta seccion-form" data-elegir-columnas>
+          {% include "ui/seccion_titulo.html" with titulo="Elegí las columnas" icono="clipboard-list" %}
+          <p class="mb-4 text-sm text-tinta-suave">No se reconocieron los encabezados del archivo. Indicá cuál es la columna de concentración y cuál la de absorbancia.</p>
+          {% include "ui/errores_form.html" with form=elegir %}
+          <div class="overflow-x-auto">
+            <table class="tabla">
+              <thead><tr>{% for indice, titulo in vista_previa.columnas %}<th>{{ titulo }}</th>{% endfor %}</tr></thead>
+              <tbody>
+                {% for fila in vista_previa.filas %}
+                  <tr data-vista-previa-fila>{% for celda in fila %}<td>{{ celda|default:"—" }}</td>{% endfor %}</tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-4 grid gap-5 sm:grid-cols-2">
+            {% include "ui/campo.html" with field=elegir.columna_concentracion %}
+            {% include "ui/campo.html" with field=elegir.columna_absorbancia %}
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button class="btn btn-primario" type="submit" name="accion" value="elegir_columnas">Usar estas columnas</button>
+          </div>
+        </section>
+      {% endif %}
+
+      <section class="tarjeta seccion-form">
+        {% include "ui/seccion_titulo.html" with titulo="Puntos de los estándares" icono="clipboard-list" %}
+        <p class="mb-4 text-sm text-tinta-suave">Al menos 3 puntos. Las filas vacías no se tienen en cuenta.</p>
+        {{ formset.management_form }}
+        <div class="overflow-x-auto">
+          <table class="tabla" data-tabla-puntos>
+            <thead>
+              <tr><th>#</th><th>Concentración ({{ prueba.unidad }})</th><th>Absorbancia (Abs)</th><th><span class="sr-only">Quitar</span></th></tr>
+            </thead>
+            <tbody>
+              {% for fila in formset %}
+                <tr>
+                  <td class="numeros">{{ forloop.counter }}</td>
+                  <td>
+                    {{ fila.concentracion }}
+                    {% for error in fila.concentracion.errors %}<div class="campo-error" role="alert">{{ error }}</div>{% endfor %}
+                  </td>
+                  <td>
+                    {{ fila.absorbancia }}
+                    {% for error in fila.absorbancia.errors %}<div class="campo-error" role="alert">{{ error }}</div>{% endfor %}
+                  </td>
+                  <td><button class="btn btn-secundario btn-chico" type="submit" name="accion" value="quitar_{{ forloop.counter0 }}" aria-label="Quitar el punto {{ forloop.counter }}">{% include "ui/icono.html" with nombre="x" clase="size-4" %}</button></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button class="btn btn-secundario" type="submit" name="accion" value="agregar_fila">{% include "ui/icono.html" with nombre="circle-plus" clase="size-4" %} Agregar fila</button>
+        </div>
+      </section>
+
+      {# «Volver» a la izquierda y la acción principal a la derecha (SCRUM-82). #}
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <a class="btn btn-secundario" href="{% url 'catalogo:ficha' prueba.pk %}">{% include "ui/icono.html" with nombre="arrow-left" clase="size-4" %} Volver a la prueba</a>
+        {# Calcula la recta y lleva al resumen para confirmar (recta, R² y gráfico). #}
+        <button class="btn btn-primario" type="submit" name="accion" value="calcular">{% include "ui/icono.html" with nombre="chart-column" clase="size-4" %} Calcular recta {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}</button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

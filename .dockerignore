@@ -1,0 +1,23 @@
+.git
+.env
+.venv
+venv
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+docs/
+
+# Contexto mínimo de construcción
+node_modules/
+Dockerfile*
+.dockerignore
+*.log*
+.env*
+coverage/
+
+# Respaldos locales, nunca publicar
+.local-backups/
+.local-validacion/
+Claude outputs/
+staticfiles/

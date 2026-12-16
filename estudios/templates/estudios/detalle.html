@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load ui %}
+
+{% block title %}Estudio #{{ estudio.pk }} · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% url 'estudios:buscar' as url_buscar %}
+  <header class="mb-6">
+    <nav aria-label="Ubicación" class="mb-2 flex flex-wrap items-center gap-1.5 text-xs font-semibold tracking-wide text-tinta-suave uppercase">
+      <span>Estudios</span>
+      {% include "ui/icono.html" with nombre="chevron-right" clase="size-3.5" %}
+      <a href="{{ url_buscar }}" class="text-cian-texto hover:underline">Buscar estudio</a>
+      {% include "ui/icono.html" with nombre="chevron-right" clase="size-3.5" %}
+      <span class="text-tinta" aria-current="page">Ficha del estudio</span>
+    </nav>
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-2xl font-semibold tracking-tight text-marino">Estudio #{{ estudio.pk }}</h1>
+      {% include "ui/estado.html" with estado=estudio.get_estado_display tipo=estudio.estado|tipo_estado %}
+    </div>
+  </header>
+{% endblock %}
+
+{% block content %}
+  <div class="space-y-6">
+    <section class="tarjeta overflow-hidden">
+      <h2 class="flex items-center gap-2.5 border-b border-borde bg-fondo-hundido px-6 py-4 text-sm font-semibold text-marino">
+        {% include "ui/icono.html" with nombre="microscope" clase="size-4 text-cian-texto" %} Datos del estudio
+      </h2>
+      <dl class="resumen p-6 lg:grid-cols-3">
+        <div>
+          <dt>Tipo de estudio</dt>
+          <dd>
+            {{ estudio.tipo_nombre_snapshot }}
+            {% if estudio.tipo_descripcion_snapshot %}
+              <span class="mt-0.5 block text-xs font-normal text-tinta-suave">{{ estudio.tipo_descripcion_snapshot }}</span>
+            {% endif %}
+          </dd>
+        </div>
+        <div>
+          <dt>Muestra</dt>
+          <dd><a href="{% url 'muestras:detalle' estudio.muestra.pk %}" class="text-cian-texto hover:underline">N° PI {{ estudio.muestra.numero_pi }} – {{ estudio.muestra.nombre }}</a></dd>
+        </div>
+        {% include "ui/dato.html" with etiqueta="Origen" valor=estudio.muestra.origen.nombre %}
+        <div>
+          <dt>Cliente</dt>
+          <dd>
+            {% if estudio.muestra.cliente.activo %}
+              <a href="{% url 'clientes:detalle' estudio.muestra.cliente.pk %}" class="text-cian-texto hover:underline">{{ estudio.muestra.cliente.nombre_completo }}</a>
+            {% else %}
+              {{ estudio.muestra.cliente.nombre_completo }}
+            {% endif %}
+            <span class="block text-xs font-normal text-tinta-suave">({{ estudio.muestra.cliente.tipo_documento }} {{ estudio.muestra.cliente.numero_documento }})</span>
+          </dd>
+        </div>
+        {% include "ui/dato.html" with etiqueta="Creado por" valor=estudio.creado_por.get_full_name|default:estudio.creado_por.email %}
+        {% include "ui/dato.html" with etiqueta="Fecha de creación" valor=estudio.fecha_creacion|date:"d/m/Y H:i" %}
+      </dl>
+    </section>
+
+    <section class="tarjeta overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borde bg-fondo-hundido px-6 py-4">
+        <div>
+          <h2 class="flex items-center gap-2.5 text-sm font-semibold text-marino">
+            {% include "ui/icono.html" with nombre="flask-conical" clase="size-4 text-cian-texto" %} Pruebas asignadas
+          </h2>
+          {% if not estudio.admite_modificaciones %}
+            <p class="mt-1 text-xs text-tinta-suave">Este estudio ya no admite agregar ni quitar pruebas.</p>
+          {% endif %}
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <p class="numeros text-xs text-tinta-suave">
+            Total: {{ total_pruebas }} · Completadas: {{ pruebas_completadas }} · Por validar: {{ pruebas_cargadas }} · Pendientes: {{ pruebas_pendientes }}
+          </p>
+        </div>
+      </div>
+      {# Próximo paso (SCRUM-82): una sola acción principal según el estado; el resto, secundarias. #}
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borde px-6 py-4" data-componente="proximo-paso" data-accion="{{ proximo_paso.accion|default:'' }}">
+        <p class="text-sm text-tinta">
+          <span class="font-semibold text-marino">Próximo paso:</span> {{ proximo_paso.texto }}
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          {% if estudio.admite_modificaciones %}
+            <a href="{% url 'estudios:agregar_prueba' estudio.pk %}" class="btn btn-secundario">
+              {% include "ui/icono.html" with nombre="circle-plus" clase="size-4" %} Agregar prueba
+            </a>
+          {% endif %}
+          {% if estudio.admite_correcciones and hay_mediciones %}
+            <a href="{% url 'estudios:corregir_mediciones' estudio.pk %}" class="btn btn-secundario">
+              {% include "ui/icono.html" with nombre="pencil" clase="size-4" %} Corregir mediciones
+            </a>
+          {% endif %}
+          {% if calcular_con_curva %}
+            <a href="{% url 'estudios:calcular_con_curva' estudio.pk %}" class="btn btn-secundario" data-calcular-con-curva>
+              {% include "ui/icono.html" with nombre="chart-column" clase="size-4" %} Calcular con la curva vigente
+            </a>
+          {% endif %}
+          {% if validar_secundario %}
+            <a href="{% url 'estudios:validar_resultados' estudio.pk %}" class="btn btn-secundario">
+              {% include "ui/icono.html" with nombre="check" clase="size-4" %} Validar resultados
+            </a>
+          {% endif %}
+          {% if proximo_paso.accion %}
+            <a href="{{ proximo_paso.url }}" class="btn btn-primario" data-accion-principal>
+              {% include "ui/icono.html" with nombre=proximo_paso.icono clase="size-4" %} {{ proximo_paso.etiqueta }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Prueba</th>
+              <th>Medición</th>
+              <th>Resultado</th>
+              <th>Límite</th>
+              <th>Estado</th>
+              {% if estudio.admite_modificaciones %}<th class="text-right">Acción</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for asignacion in pruebas_asignadas %}
+              <tr>
+                <td class="font-semibold text-marino">{{ asignacion.prueba.codigo }}</td>
+                <td>{{ asignacion.prueba.nombre }}</td>
+                <td>
+                  {% if asignacion.medicion %}
+                    <span class="numeros block font-semibold text-tinta">{{ asignacion.medicion.valor_ingresado|valor_medicion:asignacion.medicion.unidad }}{% if not asignacion.medicion.unidad|es_presencia %} {{ asignacion.medicion.unidad|unidad }}{% endif %}</span>
+                    {# Quién la cargó por última vez: si se corrigió, quien la corrigió. #}
+                    {% if asignacion.medicion.corregida_por %}
+                      <span class="block text-xs text-tinta-suave">{{ asignacion.medicion.corregida_por.get_full_name|default:asignacion.medicion.corregida_por.email }}</span>
+                      <span class="block text-xs text-tinta-suave">{{ asignacion.medicion.fecha_correccion|date:"d/m/Y H:i" }}</span>
+                    {% else %}
+                      <span class="block text-xs text-tinta-suave">{{ asignacion.medicion.cargada_por.get_full_name|default:asignacion.medicion.cargada_por.email }}</span>
+                      <span class="block text-xs text-tinta-suave">{{ asignacion.medicion.fecha_carga|date:"d/m/Y H:i" }}</span>
+                    {% endif %}
+                  {% elif asignacion.prueba.es_calculada %}
+                    <span class="block text-xs text-tinta-suave">Se calcula</span>
+                  {% else %}
+                    <span class="block text-tinta-suave">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if asignacion.resultado %}
+                    <span class="numeros block font-semibold text-tinta">{{ asignacion.resultado.valor_mostrado|valor_medicion:asignacion.resultado.unidad }}{% if not asignacion.resultado.unidad|es_presencia %} {{ asignacion.resultado.unidad|unidad }}{% endif %}</span>
+                    {% if asignacion.resultado.formula %}
+                      <span class="block text-xs text-tinta-suave">Fórmula: {{ asignacion.resultado.formula }}</span>
+                    {% endif %}
+                    {% include "estudios/_curva_resultado.html" %}
+                    {% if asignacion.deteccion %}
+                      {% include "estudios/desvio.html" with deteccion=asignacion.deteccion validacion=asignacion.validacion_desvio codigo=asignacion.prueba.codigo %}
+                    {% endif %}
+                  {% else %}
+                    <span class="text-xs text-tinta-suave">{{ asignacion.motivo_sin_resultado }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if asignacion.evaluacion %}
+                    {# Solo se resalta lo que falla: «Cumple» es un ✓ discreto (SCRUM-82). #}
+                    {% if asignacion.evaluacion == 'cumple' or asignacion.evaluacion == 'fuera_de_norma' %}
+                      <span class="flex items-center gap-1.5 font-semibold text-tinta">
+                        {{ asignacion.limite_texto }}
+                        {% if asignacion.evaluacion == 'cumple' %}
+                          {% include "ui/marca_evaluacion.html" with icono="check" color="text-exito" texto="Cumple" %}
+                        {% else %}
+                          {% include "ui/marca_evaluacion.html" with icono="x" color="text-peligro" texto="Fuera de norma" %}
+                        {% endif %}
+                      </span>
+                    {% else %}
+                      {% if asignacion.limite_texto %}<span class="block font-semibold text-tinta">{{ asignacion.limite_texto }}</span>{% endif %}
+                      <span class="block text-xs text-tinta-suave">Sin límite comparable</span>
+                    {% endif %}
+                    {% if asignacion.limite_texto %}
+                      {% if asignacion.limite_norma %}<span class="mt-0.5 block text-xs text-tinta-suave">{{ asignacion.limite_norma }}</span>{% endif %}
+                      {% if asignacion.limite_origen %}<span class="block text-xs text-tinta-suave">Vertido {{ asignacion.limite_origen|lower }}</span>{% endif %}
+                    {% endif %}
+                  {% else %}
+                    <span class="block text-tinta-suave">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% include "ui/estado.html" with estado=asignacion.get_estado_display tipo=asignacion.estado|tipo_estado %}
+                  {% if asignacion.evaluacion and asignacion.validacion and asignacion.estado == "completada" %}
+                    <span class="mt-1 block text-xs text-tinta-suave">Validada por {{ asignacion.validacion.validada_por.get_full_name|default:asignacion.validacion.validada_por.email }}</span>
+                    <span class="block text-xs text-tinta-suave">{{ asignacion.validacion.fecha_validacion|date:"d/m/Y H:i" }}</span>
+                  {% endif %}
+                </td>
+                {# «Acción» solo existe mientras se pueden quitar pruebas (estudio pendiente de análisis). #}
+                {% if estudio.admite_modificaciones %}
+                  <td class="text-right">
+                    {% if total_pruebas <= 1 %}
+                      <span class="text-xs text-tinta-suave">El estudio debe conservar al menos una prueba.</span>
+                    {% elif asignacion.puede_quitarse %}
+                      <a href="{% url 'estudios:quitar_prueba' estudio.pk asignacion.pk %}" class="text-xs font-semibold text-tinta-suave hover:text-peligro hover:underline">Quitar</a>
+                    {% endif %}
+                  </td>
+                {% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    {# «Volver» abajo a la izquierda; a la derecha, la comparación histórica (consulta opcional). #}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      {% include "ui/volver.html" with url=volver_url %}
+      {% if perms.informes.ver_dashboard %}
+        <a href="{% url 'estudios:comparacion' %}?estudio={{ estudio.pk }}" class="btn btn-secundario">
+          {% include "ui/icono.html" with nombre="chart-column" clase="size-4" %} Comparación histórica
+        </a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar cliente · AquaLab{% endblock %}
+
+{% block encabezado %}
+  {% include "ui/encabezado.html" with seccion="Clientes" titulo="Registrar cliente" subtitulo="Ingresá el nombre o la razón social (al menos uno de los dos) y los datos de identificación y contacto." %}
+{% endblock %}
+
+{% block content %}
+  <div class="max-w-3xl">
+    {% include "ui/errores_form.html" %}
+    {# novalidate: los errores los muestra el servidor, junto a cada campo. #}
+    <form method="post" novalidate class="space-y-6">
+      {% csrf_token %}
+      {% include "clientes/_campos_cliente.html" %}
+      <div class="flex justify-end">
+        <button type="submit" class="btn btn-primario">
+          Continuar {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}
+        </button>
+      </div>
+    </form>
+  </div>
+{% endblock %}

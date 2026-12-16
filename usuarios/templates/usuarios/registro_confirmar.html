@@ -1,0 +1,21 @@
+{% extends "base_acceso.html" %}
+
+{% block title %}Revisar registro – AquaLab{% endblock %}
+
+{% block content %}
+  <h1 class="text-3xl font-bold tracking-tight text-marino">Revisar datos</h1>
+
+  <div class="aviso aviso-info mt-6" role="status">
+    {% include "ui/icono.html" with nombre="info" clase="size-5 shrink-0" %}
+    <div>Revisá tus datos. Al confirmar, tu cuenta quedará pendiente de aprobación por un administrador.</div>
+  </div>
+
+  <dl class="resumen mt-6 rounded-xl bg-fondo-hundido p-6 sm:grid-cols-1" data-componente="resumen">
+    {% include "ui/dato.html" with etiqueta="Nombre" valor=datos.first_name %}
+    {% include "ui/dato.html" with etiqueta="Apellido" valor=datos.last_name %}
+    {% include "ui/dato.html" with etiqueta="Correo electrónico" valor=datos.email %}
+  </dl>
+
+  {% url 'usuarios:registro' as url_volver %}
+  {% include "ui/acciones_confirmacion.html" with url_volver=url_volver %}
+{% endblock %}

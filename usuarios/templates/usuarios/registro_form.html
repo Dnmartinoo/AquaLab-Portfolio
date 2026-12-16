@@ -1,0 +1,32 @@
+{% extends "base_acceso.html" %}
+
+{% block title %}Registrarse – AquaLab{% endblock %}
+
+{% block content %}
+  {% include "ui/errores_form.html" %}
+
+  <h1 class="text-3xl font-bold tracking-tight text-marino">Crear cuenta</h1>
+  <p class="mt-2 text-sm text-tinta-suave">
+    Completá tus datos. Un administrador va a aprobar tu cuenta antes de que puedas ingresar.
+  </p>
+
+  {# novalidate: los errores los muestra el servidor, junto a cada campo. #}
+  {# Los PasswordInput no re-renderizan el valor ingresado (FR-014). #}
+  <form method="post" novalidate class="mt-8 space-y-5">
+    {% csrf_token %}
+    <div class="grid gap-5 sm:grid-cols-2">
+      {% include "ui/campo.html" with field=form.first_name %}
+      {% include "ui/campo.html" with field=form.last_name %}
+    </div>
+    {% include "ui/campo.html" with field=form.email %}
+    {% include "ui/campo.html" with field=form.password1 ayuda_visible=True %}
+    {% include "ui/campo.html" with field=form.password2 ayuda_visible=True %}
+    <button type="submit" class="btn btn-primario w-full py-3">
+      Continuar {% include "ui/icono.html" with nombre="arrow-right" clase="size-4" %}
+    </button>
+  </form>
+
+  <p class="mt-8 border-t border-borde pt-6 text-center text-sm text-tinta-suave">
+    ¿Ya tenés cuenta? <a href="{% url 'usuarios:login' %}" class="font-semibold text-cian-texto hover:underline">Iniciar sesión</a>
+  </p>
+{% endblock %}
