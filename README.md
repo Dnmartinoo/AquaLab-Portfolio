@@ -87,7 +87,4 @@ Docker/PostgreSQL environment; a limited local check is not a replacement for it
 
 Group 7, Gestión del Desarrollo de Sistemas Informáticos, FIUBA (Universidad de
 Buenos Aires). Collaborative design and implementation; individual changes are
-attributed by the canonical upstream history. It records Juan Pablo/juampajuan,
-Delfina Paniccia, Juan José Torga, Manuelklly, Martino De Ninis and fedenemi,
-including alternate author names. No component is attributed exclusively by this
-fresh snapshot. Upstream specifications and documentation remain included.
+attributed by the canonical upstream history.
